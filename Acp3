@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""
+Project: ReverseBits
+Description: Reverse all bits of a number using ONLY bitwise operators
+Author: Assistant
+Date: 2025
+"""
+
+def reverse_bits_8bit(num):
+    """
+    Reverse all bits of an 8-bit number using ONLY bitwise operators
+    
+    Args:
+        num (int): Input number (0-255 for 8-bit)
+    
+    Returns:
+        int: Number with bits reversed
+    """
+    result = 0
+    bit_count = 8  # We'll work with 8 bits
+    
+    # Process each bit from right to left
+    # Using only bitwise operations
+    for i in range(bit_count):
+        # Check if the current bit (from right) is 1
+        current_bit = (num >> i) & 1
+        
+        # Place this bit in the reversed position (from left)
+        # If bit is 1, set it at position (bit_count-1-i)
+        if current_bit == 1:
+            result = result | (1 << (bit_count - 1 - i))
+    
+    return result
+
+
+def reverse_bits_16bit(num):
+    """
+    Reverse all bits of a 16-bit number using ONLY bitwise operators
+    
+    Args:
+        num (int): Input number (0-65535 for 16-bit)
+    
+    Returns:
+        int: Number with bits reversed
+    """
+    result = 0
+    bit_count = 16
+    
+    for i in range(bit_count):
+        # Check each bit and place in reversed position
+        result = result | (((num >> i) & 1) << (bit_count - 1 - i))
+    
+    return result
+
+
+def reverse_bits_optimized(num):
+    """
+    Optimized bit reversal using divide and conquer approach
+    Still uses ONLY bitwise operators
+    
+    This is faster for larger bit widths
+    """
+    # For 8-bit numbers
+    num = ((num & 0xF0) >> 4) | ((num & 0x0F) << 4)      # Swap nibbles
+    num = ((num & 0xCC) >> 2) | ((num & 0x33) << 2)      # Swap 2-bit pairs
+    num = ((num & 0xAA) >> 1) | ((num & 0x55) << 1)      # Swap adjacent bits
+    
+    return num
+
+
+def format_binary(num, bits=8):
+    """Format number as binary string with specified bits"""
+    binary = bin(num)[2:]
+    return binary.zfill(bits)
+
+
+def show_reversal_process(num, bits=8):
+    """Show step-by-step reversal process"""
+    
+    print("\n" + "=" * 60)
+    print(f"REVERSING BITS OF {num} ({bits}-bit)")
+    print("=" * 60)
+    
+    # Original binary
+    original_binary = format_binary(num, bits)
+    print(f"\n📌 Original number: {num}")
+    print(f"   Binary: {original_binary}")
+    
+    # Show bit positions
+    print("\n   Bit positions (from left):")
+    pos_line = "   " + " ".join([str(i+1) for i in range(bits)])
+    bit_line = "   " + " ".join(original_binary)
+    print(pos_line)
+    print(bit_line)
+    
+    # Step-by-step reversal
+    print("\n⚙️  Reversal process:")
+    print("   Taking bits from RIGHT and placing them LEFT")
+    
+    temp = num
+    result = 0
+    
+    for i in range(bits):
+        # Current bit from original (from right side)
+        current_pos = i + 1
+        current_bit = (num >> i) & 1
+        
+        # Where this bit will go in reversed number
+        new_pos = bits - i
+        new_pos_index = bits - 1 - i
+        
+        print(f"\n   Step {i+1}:")
+        print(f"     Bit at position {current_pos} from right = {current_bit}")
+        
+        if current_bit == 1:
+            result = result | (1 << new_pos_index)
+            print(f"     → Placing 1 at position {new_pos} from right")
+            print(f"     → Current result: {format_binary(result, bits)}")
+    
+    # Final result
+    reversed_num = result
+    reversed_binary = format_binary(reversed_num, bits)
+    
+    print("\n" + "-" * 40)
+    print(f"✅ FINAL RESULT:")
+    print(f"   Original: {original_binary} = {num}")
+    print(f"   Reversed: {reversed_binary} = {reversed_num}")
+    print(f"   (Read original from RIGHT to LEFT)")
+    print("-" * 40)
+    
+    return reversed_num
+
+
+def reverse_with_note(num):
+    """Reverse bits with detailed bitwise explanation"""
+    
+    bits = 8  # Using 8-bit for simplicity
+    
+    if num > 255:
+        print(f"\n⚠️  Number {num} is larger than 8-bit (max 255)")
+        print("   Using 16-bit mode instead")
+        bits = 16
+    
+    original = num
+    reversed_num = 0
+    
+    print(f"\n🔍 REVERSING {original} (binary: {format_binary(original, bits)})")
+    print("-" * 50)
+    print("i | Original Bit | Position | Reversed Position | Result")
+    print("-" * 50)
+    
+    for i in range(bits):
+        # Get bit from original at position i (from right, 0-based)
+        bit = (original >> i) & 1
+        
+        # New position in reversed number (from left)
+        new_pos = bits - 1 - i
+        
+        # If bit is 1, set it in new position
+        if bit == 1:
+            reversed_num = reversed_num | (1 << new_pos)
+        
+        print(f"{i} |      {bit}       |    {i+1} (R)   |       {new_pos+1} (L)       | {format_binary(reversed_num, bits)}")
+    
+    print("-" * 50)
+    print(f"🎯 Final reversed number: {reversed_num}")
+    print(f"   Binary: {format_binary(original, bits)} → {format_binary(reversed_num, bits)}")
+    
+    return reversed_num
+
+
+def main():
+    """Main function"""
+    
+    print("=" * 70)
+    print("                BIT REVERSAL PROGRAM")
+    print("=" * 70)
+    print("\nThis program reverses ALL BITS of a number")
+    print("using ONLY bitwise operators (&, |, ~, ^, >>, <<)")
+    print("\nExamples (8-bit):")
+    print("  13 (00001101) → 176 (10110000)")  # Note: 8-bit version of 13
+    print("  18 (00010010) → 72  (01001000)")
+    print("  5  (00000101) → 160 (10100000)")
+    print("-" * 70)
+    
+    while True:
+        try:
+            print("\n" + "-" * 40)
+            choice = input("Choose mode:\n1. Simple reversal\n2. Step-by-step explanation\n3. Optimized method\n4. Test multiple numbers\n5. Exit\n\nYour choice (1-5): ")
+            
+            if choice == '5':
+                print("\n👋 Thank you for using the program!")
+                break
+            
+            elif choice == '1':
+                num = int(input("\nEnter a number (0-255 for 8-bit): "))
+                result = reverse_bits_8bit(num)
+                print(f"\n✅ Original: {num} ({format_binary(num, 8)})")
+                print(f"✅ Reversed: {result} ({format_binary(result, 8)})")
+            
+            elif choice == '2':
+                num = int(input("\nEnter a number (0-255): "))
+                reverse_with_note(num)
+            
+            elif choice == '3':
+                num = int(input("\nEnter a number (0-255): "))
+                result = reverse_bits_optimized(num)
+                print(f"\n⚡ Optimized reversal:")
+                print(f"   Original: {num} ({format_binary(num, 8)})")
+                print(f"   Reversed: {result} ({format_binary(result, 8)})")
+                
+                # Show the optimized steps
+                print("\n   Optimized steps:")
+                step1 = ((num & 0xF0) >> 4) | ((num & 0x0F) << 4)
+                step2 = ((step1 & 0xCC) >> 2) | ((step1 & 0x33) << 2)
+                step3 = ((step2 & 0xAA) >> 1) | ((step2 & 0x55) << 1)
+                print(f"   After swap nibbles: {format_binary(step1, 8)}")
+                print(f"   After swap 2-bit pairs: {format_binary(step2, 8)}")
+                print(f"   After swap adjacent bits: {format_binary(step3, 8)}")
+            
+            elif choice == '4':
+                test_reversal()
+            
+            else:
+                print("❌ Invalid choice!")
+                
+        except ValueError:
+            print("❌ Please enter a valid integer!")
+        except KeyboardInterrupt:
+            print("\n\n👋 Program terminated by user")
+            break
+
+
+def test_reversal():
+    """Test reversal on multiple numbers"""
+    
+    print("\n" + "=" * 60)
+    print("TESTING BIT REVERSAL ON MULTIPLE NUMBERS")
+    print("=" * 60)
+    
+    test_nums = [0, 1, 2, 3, 4, 5, 8, 10, 13, 15, 16, 18, 31, 32, 64, 127, 128, 170, 255]
+    
+    print("\n{:<6} {:<12} {:<12} {:<12}".format(
+        "Num", "Binary (8-bit)", "Reversed Bin", "Reversed Num"))
+    print("-" * 50)
+    
+    for num in test_nums:
+        if num <= 255:
+            rev = reverse_bits_8bit(num)
+            print("{:<6} {:<12} {:<12} {:<12}".format(
+                num, 
+                format_binary(num, 8),
+                format_binary(rev, 8),
+                rev
+            ))
+    
+    print("\n✅ Test complete!")
+
+
+if __name__ == "__main__":
+    main()
